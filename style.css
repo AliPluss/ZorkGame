@@ -1,0 +1,478 @@
+
+/*
+  ============================================================
+  CSS STYLE OVERVIEW – WHY THIS VISUAL DESIGN?
+  ============================================================
+
+  The CSS here gives the game a "retro terminal + fantasy" feeling.
+  I combine a dark theme, green highlights, and slight glow effects
+  to make it look like a magical console or a hacker-style terminal.
+
+  Main design choices:
+
+  1. Global reset and monospace font
+     - I reset margin/padding on all elements to avoid browser defaults
+       interfering with our layout.
+     - I use a monospace font stack to match the text-adventure / terminal style.
+       It also makes the output area look like a console.
+
+  2. Dark radial gradient background
+     - I use a radial gradient on the <body> from dark green at the top
+       to almost black at the bottom.
+     - This creates depth and atmosphere, like a mysterious valley at night.
+     - Dark background + light text is also good for contrast and the "hacker" vibe.
+
+  3. Centered game card ("game-container")
+     - The body uses flexbox to center the game container both horizontally
+       and vertically, so the UI looks good on different screen sizes.
+     - "game-container" has:
+       - max-width: 960px to keep the content readable on large screens.
+       - semi-transparent black background to see the gradient faintly behind.
+       - a green border + glow shadow for a magical / neon frame.
+       - backdrop-filter: blur() for a "glass" look on modern browsers.
+
+  4. Header + stats styling
+     - I use flexbox in "game-header" to place title on the left and stats on the right.
+     - "status-dot" is a small circle with a pulsing animation to indicate
+       that the game/terminal is "live".
+     - Stats are shown as pill-shaped elements ("stat-pill") with subtle borders,
+       dark background, and bold values. This makes them feel like HUD indicators.
+
+  5. Terminal look for the output area
+     - The "terminal" div has:
+       - dark background
+       - green-tinted border
+       - inset box-shadow to look like a recessed screen.
+       - fixed height + overflow-y: auto so it scrolls when there are many lines.
+     - "terminal-label" uses uppercase and letter-spacing to resemble a system label
+       at the top of a console.
+
+  6. Input & buttons
+     - The command input box uses similar colors to the terminal so the UI feels unified.
+     - Focus state uses a green border + glow to show the user where they are typing.
+     - The SEND button and quick command buttons share the same green theme with
+       hover/active states to feel responsive and clickable.
+     - Quick command buttons are pill-shaped and small to indicate they are helpers,
+       not the main element.
+
+  7. Hint text and code style
+     - The ".hint" at the bottom is smaller, centered, and lightly colored to act as
+       optional guide text.
+     - Inside .hint, <code> elements have a darker background to highlight commands
+       and link visually to the terminal area.
+
+  8. Responsive tweaks (media query)
+     - For screens narrower than 640px:
+       - I reduce the title font-size and letter-spacing so it doesn’t overflow.
+       - I allow stats to wrap into multiple lines and align to the right.
+       - I slightly reduce the terminal height to fit better on small screens.
+
+  Overall goal:
+  - Make everything feel like one coherent "terminal game" screen.
+  - Use green as the primary accent color to match the theme.
+  - Keep spacing and alignment clean so the UI is easy to read and use.
+*/
+
+
+
+/* ===== Global styles ===== */
+/* 
+  The universal selector (*) applies these rules to ALL elements.
+  We reset default browser spacing and make sizing easier to control.
+*/
+* {
+  box-sizing: border-box; /* Include padding + border inside the element's total width/height */
+  margin: 0;              /* Remove default margins from all elements */
+  padding: 0;             /* Remove default paddings from all elements */
+}
+
+/* 
+  Styles for the <body> element (the whole page background and layout).
+*/
+body {
+  min-height: 100vh; /* Make sure the body is at least the full viewport height */
+  margin: 0;         /* Ensure no default margin around the page */
+
+  /* 
+    Use a monospace font stack to give a "terminal / coding" feel to the game UI.
+    The list is a fallback chain: if one font is missing, the next will be used.
+  */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+
+  /* 
+    Radial gradient background for a more dramatic / fantasy atmosphere.
+    - "circle at top" means the bright center is at the top of the screen.
+    - Colors go from dark green (#022c22) to dark blue (#020617) to black (#000000).
+  */
+  background: radial-gradient(circle at top, #022c22 0, #020617 45%, #000000 100%);
+
+  color: #bbf7d0; /* Default text color: a soft pale green for high contrast on dark bg */
+
+  /* 
+    Use flexbox on the body to center the game container horizontally & vertically.
+  */
+  display: flex;
+  align-items: center;   /* Vertically center children (the game container) */
+  justify-content: center; /* Horizontally center children */
+
+  padding: 16px; /* Small padding around the edges so content isn’t stuck to the screen border */
+}
+
+/* 
+  Main wrapper for the game UI (the "card" in the center of the screen).
+*/
+.game-container {
+  width: 100%;        /* Allow it to shrink on small screens */
+  max-width: 960px;   /* But never be wider than 960px, keeps content readable */
+
+  /* 
+    Semi-transparent black background to create a "glass" effect over the gradient.
+    The 0.8 alpha means 80% opacity.
+  */
+  background: rgba(0, 0, 0, 0.8);
+
+  border-radius: 18px;                             /* Rounded corners for a softer look */
+  border: 1px solid rgba(16, 185, 129, 0.7);       /* Green-tinted border to match terminal look */
+  padding: 24px;                                   /* Inner spacing for breathing room */
+
+  /* 
+    Outer glow shadow using a green tone, giving a magical / hacker-y aura.
+  */
+  box-shadow: 0 0 40px rgba(16, 185, 129, 0.35);
+
+  /* 
+    Slight blur behind the container (works when supported) to enhance the glass effect.
+  */
+  backdrop-filter: blur(10px);
+}
+
+/* 
+  Header at the top of the game container.
+  Contains the title on the left and stats on the right.
+*/
+.game-header {
+  display: flex;                    /* Place children (title and stats) in a row */
+  align-items: center;              /* Vertically center them */
+  justify-content: space-between;   /* Push title to left, stats to right */
+
+  border-bottom: 1px solid rgba(22, 163, 74, 0.7); /* Divider line to separate header from content */
+  padding-bottom: 12px; /* Space under the header content */
+  margin-bottom: 16px;  /* Space between header and the rest of the game */
+}
+
+/* 
+  Container for the title section (status dot + game name).
+*/
+.game-title {
+  display: flex;            /* Place dot and text in a row */
+  align-items: center;      /* Align dot and text vertically */
+  gap: 10px;                /* Horizontal space between dot and text */
+}
+
+/* 
+  Small glowing dot next to the title.
+  Intended to look like a "live connection" or terminal indicator.
+*/
+.status-dot {
+  width: 10px;      /* Small circle width */
+  height: 10px;     /* Small circle height */
+  border-radius: 999px; /* Fully rounded to form a circle */
+
+  background: #34d399; /* Bright green fill color */
+
+  /* Glow around the dot using a box shadow with a greenish color */
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+
+  /* 
+    Attach the "pulse" animation defined below to make the dot gently grow/shrink.
+    - 1.6s: duration of the animation.
+    - ease-in-out: smooth start and end.
+    - infinite: keeps repeating.
+  */
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* 
+  Keyframes for the pulsing animation.
+  This is reused by .status-dot.
+*/
+@keyframes pulse {
+  0% {
+    transform: scale(1); /* Original size */
+    opacity: 1;          /* Fully visible */
+  }
+  50% {
+    transform: scale(1.2); /* Slightly larger at mid-animation */
+    opacity: 0.4;          /* More transparent to soften the pulse */
+  }
+  100% {
+    transform: scale(1); /* Back to original size */
+    opacity: 1;          /* Back to fully visible */
+  }
+}
+
+/* 
+  Styling for the <h1> inside .game-title (main game logo text).
+*/
+.game-title h1 {
+  font-size: 1.7rem;      /* Larger font size for emphasis */
+  letter-spacing: 0.25em; /* Extra spacing between letters for a retro / logo feel */
+  text-transform: uppercase; /* Force all letters to be uppercase */
+  color: #6ee7b7;         /* Bright aqua/green color to stand out */
+  white-space: nowrap;    /* Prevent line breaks so the title stays on one line */
+}
+
+/* 
+  Container for all stat "pills" on the right side of the header.
+*/
+.stats {
+  display: flex;        /* Arrange stat pills in a row */
+  gap: 16px;            /* Space between each pill */
+  align-items: center;  /* Vertically center them */
+  font-size: 0.8rem;    /* Slightly smaller text to look like status indicators */
+}
+
+/* 
+  Individual stat pill styling (Health, Weapon, Armor, Bag).
+*/
+.stat-pill {
+  display: flex;             /* Place label and value side by side */
+  align-items: center;       /* Vertically center text */
+  gap: 6px;                  /* Small space between label and value */
+
+  padding: 4px 8px;          /* Inner padding for pill shape */
+  border-radius: 999px;      /* Fully rounded corners to give pill appearance */
+
+  /* 
+    A subtle green border and dark background to match the rest of the theme.
+  */
+  border: 1px solid rgba(16, 185, 129, 0.6);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+/* 
+  The left part of a stat-pill (for example, "Health", "Weapon").
+*/
+.stat-label {
+  opacity: 0.7;                 /* Slightly faded to look less prominent than value */
+  text-transform: uppercase;    /* Small caps style */
+  letter-spacing: 0.08em;       /* Slight spacing for a sleek status look */
+  font-size: 0.7rem;            /* Smaller text for labels */
+}
+
+/* 
+  The right part of a stat-pill (the actual value: e.g. "100/100 ❤️").
+*/
+.stat-value {
+  font-weight: 600; /* Make value bold-ish to stand out from the label */
+}
+
+/* ===== Output terminal ===== */
+/* 
+  Main area where all game text/logs are displayed.
+  Styled to look like a terminal screen.
+*/
+.terminal {
+  background: rgba(15, 23, 42, 0.9);            /* Very dark blue/gray background */
+  border-radius: 12px;                          /* Slight rounding for nicer container look */
+  border: 1px solid rgba(22, 163, 74, 0.7);     /* Green border to match theme */
+  padding: 10px 12px;                           /* Inner padding for readable text */
+
+  height: 380px;  /* Fixed height, enough room for several lines of text */
+  overflow-y: auto; /* Add vertical scroll bar if content becomes longer than height */
+
+  margin-bottom: 12px; /* Space below the terminal before the input area */
+  font-size: 0.9rem;   /* Comfortable text size for reading logs */
+
+  /* 
+    Inner shadow to make the terminal appear slightly inset/sunken.
+  */
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8);
+}
+
+/* 
+  Small label at the top of the terminal to identify it.
+*/
+.terminal-label {
+  font-size: 0.65rem;            /* Small, subtle label text */
+  text-transform: uppercase;     /* All caps for a "system label" feel */
+  letter-spacing: 0.18em;        /* Wide spacing to look technical/digital */
+  color: rgba(52, 211, 153, 0.7);/* Light green to separate it from normal text */
+  margin-bottom: 6px;            /* Space below label and first log line */
+}
+
+/* 
+  Each individual line of text in the terminal.
+*/
+.terminal-line {
+  margin-bottom: 4px;     /* Small vertical space between lines */
+  white-space: pre-wrap;  /* Preserve spaces/newlines but also wrap text at the edge */
+  line-height: 1.4;       /* Slightly increased line height for readability */
+}
+
+/* ===== Input area ===== */
+/* 
+  Wrapper for the command input row and quick command buttons.
+*/
+.input-area {
+  display: flex;
+  flex-direction: column; /* Stack children vertically (input row on top, quick buttons below) */
+  gap: 8px;               /* Space between the input row and quick commands row */
+}
+
+/* 
+  Wrapper for the text input + SEND button side by side.
+*/
+.input-row {
+  display: flex; /* Place input and button in one row */
+  gap: 8px;      /* Space between input and button */
+}
+
+/* 
+  Main text input where the player types commands.
+*/
+#commandInput {
+  flex: 1;                        /* Take up remaining space in the row */
+  padding: 8px 10px;              /* Inner padding for better typing comfort */
+  border-radius: 8px;             /* Rounded corners to match the rest of the UI */
+  border: 1px solid rgba(22, 163, 74, 0.7); /* Greenish border to match theme */
+
+  background: rgba(15, 23, 42, 0.95); /* Dark background to match terminal area */
+  color: #bbf7d0;                     /* Light green text color */
+
+  outline: none;          /* Remove default blue outline on focus (we add custom focus style) */
+  font-size: 0.95rem;     /* Slightly bigger than terminal for easier typing */
+}
+
+/* 
+  Placeholder text styling inside the input field.
+*/
+#commandInput::placeholder {
+  color: rgba(45, 212, 191, 0.4); /* Faded cyan/green color for placeholder text */
+}
+
+/* 
+  Visual feedback when the input is focused (clicked or active).
+*/
+#commandInput:focus {
+  border-color: #22c55e;                 /* Bright green border on focus */
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.7); /* Additional subtle glow around input */
+}
+
+/* 
+  Styling for the SEND button next to the input.
+*/
+#sendButton {
+  padding: 8px 16px;              /* Enough padding for a clear clickable button */
+  border-radius: 8px;             /* Rounded corners to match input */
+  border: none;                   /* No default border (we use background color) */
+
+  background: #059669;            /* Solid green background */
+  color: #ecfdf5;                 /* Very light text color for contrast */
+
+  font-weight: 700;               /* Bold text for button */
+  font-size: 0.8rem;              /* Slightly smaller for compact look */
+  text-transform: uppercase;      /* All caps for button label */
+  letter-spacing: 0.16em;         /* Extra spacing between letters for style */
+
+  cursor: pointer;                /* Show pointer cursor on hover */
+  transition: background 0.15s ease, transform 0.05s ease; /* Smooth hover & click animations */
+  white-space: nowrap;            /* Prevent line break inside the button text */
+}
+
+/* 
+  Button hover state: slightly lighter green to show it's interactive.
+*/
+#sendButton:hover {
+  background: #10b981;
+}
+
+/* 
+  Button active (pressed) state: darker green and slight downward movement.
+*/
+#sendButton:active {
+  transform: translateY(1px); /* Simulate a physical button press */
+  background: #047857;
+}
+
+/* 
+  Container for the quick command buttons ("hjelp", "se", etc.).
+*/
+.quick-commands {
+  display: flex;
+  flex-wrap: wrap;  /* Allow buttons to break into multiple lines if there isn't enough space */
+  gap: 6px;         /* Small space between each quick command button */
+  font-size: 0.7rem;/* Smaller text to show these are secondary controls */
+}
+
+/* 
+  Styling for each quick command button inside .quick-commands.
+*/
+.quick-commands button {
+  padding: 4px 10px;                          /* Compact size */
+  border-radius: 999px;                       /* Fully rounded pill shape */
+  border: 1px solid rgba(22, 163, 74, 0.7);   /* Green border like the stats */
+
+  background: rgba(15, 23, 42, 0.9);          /* Dark background to match input/terminal */
+  color: #bbf7d0;                             /* Light green text */
+
+  cursor: pointer;                            /* Pointer cursor on hover */
+  transition: background 0.15s ease;          /* Smooth background change on hover */
+}
+
+/* 
+  Hover effect for quick command buttons.
+*/
+.quick-commands button:hover {
+  background: rgba(16, 185, 129, 0.25); /* Subtle green overlay on hover */
+}
+
+/* 
+  Styling for the small hint text under the input area.
+*/
+.hint {
+  margin-top: 10px;                                   /* Space above the hint text */
+  text-align: center;                                 /* Center align text */
+  font-size: 0.7rem;                                  /* Small font size */
+  color: rgba(52, 211, 153, 0.8);                     /* Soft green color to blend with theme */
+}
+
+/* 
+  Styling for <code> elements inside the hint (used for example commands).
+*/
+.hint code {
+  font-family: inherit;                 /* Use the same font as the rest of the UI (monospace) */
+  background: rgba(15, 23, 42, 0.9);    /* Dark background to highlight code snippets */
+  border-radius: 4px;                   /* Slight rounding for code background */
+  padding: 2px 4px;                     /* Small inner spacing around code text */
+}
+
+/* 
+  Responsive styles: applied on screens with width 640px or less (e.g. mobile).
+*/
+@media (max-width: 640px) {
+  /* 
+    On small screens, reduce title size and letter spacing so it fits better.
+  */
+  .game-title h1 {
+    font-size: 1.1rem;
+    letter-spacing: 0.18em;
+  }
+
+  /* 
+    Allow stats to wrap into multiple lines if there's not enough horizontal space.
+    Also align them to the right edge.
+  */
+  .stats {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /* 
+    Reduce the terminal height a bit to fit better on small screens.
+  */
+  .terminal {
+    height: 320px;
+  }
+}

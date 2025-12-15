@@ -1,0 +1,221 @@
+
+<!--
+  ============================================================
+  HTML STRUCTURE OVERVIEW – WHY THIS LAYOUT?
+  ============================================================
+
+  This HTML file defines the *structure* of the text adventure game UI.
+  I separate the page into clear sections so the JavaScript can control
+  the logic and the CSS can handle the styling.
+
+  Main ideas:
+
+  1. Single "game-container" in the center of the page
+     - I wrap everything in one main <div class="game-container">.
+     - This makes it easy to center the game on the screen and give it
+       a "card" look (with border, shadow, background).
+     - All visual parts of the game live inside this container.
+
+  2. Header section ("game-header")
+     - Contains the game title on the left and player stats on the right.
+     - I keep stats (health, weapon, armor, bag) in the header so they are
+       always visible on the screen and easy for the player to check.
+     - I use small <span> elements with unique IDs (statHealth, statWeapon, ...)
+       because JavaScript needs to update these values during the game.
+
+  3. Terminal section ("terminal")
+     - This is the main "output" area where all text is printed:
+       location descriptions, combat logs, messages, etc.
+     - It has a unique ID "output" so the JS can append new lines to it.
+     - I only put one static label ("Text Adventure Terminal") inside in HTML;
+       all other lines are created dynamically by JavaScript.
+
+  4. Input section ("input-area")
+     - Contains:
+       a) text input (where the player types commands)
+       b) SEND button
+       c) quick command buttons
+     - The input uses an ID "commandInput" so JS can:
+       - read what the player typed
+       - clear the input after a command
+       - automatically focus the field
+     - The SEND button uses ID "sendButton" so JS can listen for click events
+       and call the main command handler.
+     - Quick command buttons use "data-cmd" attributes so we can store
+       the actual command text on each button (e.g. data-cmd="hjelp")
+       without hard-coding them in JavaScript.
+
+  5. Hint section ("hint")
+     - A small helper text at the bottom to guide new players
+       and show example commands (hjelp, nord, se, plukk sverd).
+     - I wrap example commands in <code> to visually highlight them.
+
+  Why we chose this approach:
+  - The HTML stays *semantic* and simple: mostly <div>, <span>, <button>, <input>.
+  - All dynamic behavior is controlled by JavaScript using IDs and data attributes.
+  - It is easy to understand and extend (for example, you can add more stats,
+    more quick command buttons, or additional panels).
+-->
+
+
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <title>Skyggens Dal - Text Adventure</title>
+    <link rel="stylesheet" href="style.css" />
+ 
+</head>
+<body>
+  <!--
+    Main outer container for the whole game UI.
+    We use this wrapper to center the game and apply common styling (background, padding, etc.).
+  -->
+  <div class="game-container">
+
+    <!--
+      Top header area: shows the title of the game and the player's stats (health, weapon, armor, bag).
+    -->
+    <div class="game-header">
+
+      <!--
+        Left side of the header: game title + small status indicator.
+      -->
+      <div class="game-title">
+        <!--
+          Small glowing circle used as a "status dot" to make it look like
+          the terminal/game is online/active.
+        -->
+        <div class="status-dot"></div>
+
+        <!--
+          Main visible title of the game.
+          Using uppercase letters to give it an old-school retro feeling.
+        -->
+        <h1>SKYGGENS DAL</h1>
+      </div>
+
+      <!--
+        Right side of the header: stats section.
+        This contains several "stat-pill" blocks for health, weapon, armor, and bag.
+      -->
+      <div class="stats">
+
+        <!--
+          Single stat block (pill) for Health.
+          It has a label (static text) and a value (dynamic text).
+        -->
+        <div class="stat-pill">
+          <!-- Static label telling what this stat is -->
+          <span class="stat-label">Health</span>
+          <!--
+            Dynamic value that JavaScript will update.
+            The id "statHealth" is used in JS to change this text when health changes.
+          -->
+          <span class="stat-value" id="statHealth">100/100 ❤️</span>
+        </div>
+
+        <!-- Stat pill for Weapon -->
+        <div class="stat-pill">
+          <span class="stat-label">Weapon</span>
+          <!--
+            Will display the currently equipped weapon, or "None" if nothing is equipped.
+            JS selects this element using the id "statWeapon".
+          -->
+          <span class="stat-value" id="statWeapon">None</span>
+        </div>
+
+        <!-- Stat pill for Armor -->
+        <div class="stat-pill">
+          <span class="stat-label">Armor</span>
+          <!--
+            Shows currently equipped armor.
+            JS updates this text using the id "statArmor".
+          -->
+          <span class="stat-value" id="statArmor">None</span>
+        </div>
+
+        <!-- Stat pill for Bag / Inventory count -->
+        <div class="stat-pill">
+          <span class="stat-label">Bag</span>
+          <!--
+            Displays how many items are in the player's inventory.
+            JS updates the number via the id "statInventory".
+          -->
+          <span class="stat-value" id="statInventory">0 items 🎒</span>
+        </div>
+      </div>
+    </div>
+
+    <!--
+      Main text output area, styled to look like a terminal.
+      All game messages (descriptions, combat log, etc.) are appended here by JS.
+    -->
+    <div class="terminal" id="output">
+      <!--
+        A small label at the top of the terminal to explain what this area is.
+        This line stays static; the rest of the lines are added dynamically.
+      -->
+      <div class="terminal-label">Text Adventure Terminal</div>
+    </div>
+
+    <!--
+      Input section: contains the text field where the player types commands,
+      the SEND button, and some quick-command buttons below.
+    -->
+    <div class="input-area">
+
+      <!--
+        Row with the text input and the SEND button side by side.
+      -->
+      <div class="input-row">
+        <!--
+          Text input where the player writes commands (like "nord", "hjelp", etc.).
+          The id "commandInput" is used in JS to read the user's input
+          and to focus the field automatically.
+        -->
+        <input
+          type="text"
+          id="commandInput"
+          placeholder="Skriv kommando her... (f.eks. 'hjelp', 'se', 'nord')"
+        />
+
+        <!--
+          Button to submit the current command typed in the input field.
+          JS listens for clicks on the element with id "sendButton".
+        -->
+        <button id="sendButton">SEND</button>
+      </div>
+
+      <!--
+        Row of "quick command" buttons.
+        Each button has a data-cmd attribute that stores a command string.
+        When clicked, JS reads data-cmd and calls handleCommand() with that value.
+        This allows the player to click instead of typing for common commands.
+      -->
+      <div class="quick-commands">
+        <!-- data-cmd defines which command to run when the button is clicked -->
+        <button data-cmd="hjelp">hjelp</button>
+        <button data-cmd="se">se</button>
+        <button data-cmd="inventory">inventory</button>
+        <button data-cmd="status">status</button>
+      </div>
+    </div>
+
+    <!--
+      Small helper text at the bottom of the game.
+      It gives hints to the player about what to type to start playing.
+    -->
+    <div class="hint">
+      Tips: Skriv <code>hjelp</code> for å se alle kommandoer. Prøv f.eks.:
+      <code>nord</code>, <code>se</code>, <code>plukk sverd</code>.
+    </div>
+  </div>
+ 
+
+    <!--  Your game script goes here, or use a src attribute:-->
+     <script src="script.js"></script>
+  
+
+</body>
+</html>
